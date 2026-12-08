@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eLat GDPS — Топ Достижений</title>
+<script>document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supabase-js@2"></scr'+'ipt>');</script>
+  <style>
+    :root{--bg:#090910;--card:#12121f;--hover:#19192b;--brd:#262640;--purp:#b829ff;--pink:#ff2a85;--cyan:#00e5ff;--grn:#00e676;--txt:#f3f3fb;--mut:#8f8fb3;--gold:#ffd54f;--silv:#cfd8dc;--brnz:#ffab91}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+    body{background:radial-gradient(circle at 80% 0%,#220f3b 0%,var(--bg) 50%);color:var(--txt);min-height:100vh}
+    header{position:sticky;top:0;z-index:40;background:rgba(9,9,16,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--brd);padding:14px 20px}
+    .nav{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{background:linear-gradient(135deg,var(--purp),var(--pink));padding:8px 13px;border-radius:10px;font-weight:900;font-size:17px}
+    .brand h1{font-size:18px;font-weight:800}.brand small{color:var(--mut);font-size:12px;display:block}
+    .acts{display:flex;flex-wrap:wrap;gap:8px}
+    .btn{background:var(--card);color:var(--txt);border:1px solid var(--brd);padding:8px 13px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer}
+    .btn:hover{border-color:var(--purp)}.btn.active{background:rgba(184,41,255,.22);border-color:var(--purp)}
+    .btn-p{background:linear-gradient(135deg,var(--purp),var(--pink));border:none;color:#fff;font-weight:700}
+    .btn-d{color:#ff6b8b;border-color:rgba(255,107,139,.35)}
+    main{max-width:1100px;margin:22px auto;padding:0 16px 60px}
+    .bar{background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.28);padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+    .tool{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+    .inp{background:var(--card);border:1px solid var(--brd);color:var(--txt);padding:10px 13px;border-radius:10px;font-size:14px;outline:none;flex:1;min-width:200px}
+    .list{display:flex;flex-direction:column;gap:11px}
+    .item{background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:68px 1fr auto;gap:14px;align-items:center}
+    .item:hover{background:var(--hover);border-color:var(--purp)}
+    .rank{text-align:center;font-size:21px;font-weight:900;padding:9px 4px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--brd)}
+    .r1{color:var(--gold);border-color:rgba(255,213,79,.5)}.r2{color:var(--silv)}.r3{color:var(--brnz)}
+    .badge{font-size:11px;padding:2px 8px;border-radius:6px;font-weight:700;background:rgba(184,41,255,.2);color:#e4a3ff;border:1px solid rgba(184,41,255,.4);margin-left:8px}
+    .item h3{font-size:16px;display:flex;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+    .meta{color:var(--mut);font-size:13px}.meta a{color:var(--cyan);margin-left:6px}
+    .right{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+    .pts{color:var(--cyan);font-weight:800;font-size:15px}.ctrls{display:flex;gap:5px}
+    .panel{background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:18px}
+    .hidden{display:none!important}
+    .mbg{position:fixed;inset:0;background:rgba(4,4,10,.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+    .mbg.open{display:flex}.modal{background:#141424;border:1px solid var(--purp);border-radius:16px;width:100%;max-width:460px;padding:20px;max-height:90vh;overflow-y:auto}
+    .fld{margin-bottom:11px}.fld label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+    .fld input,.fld select{width:100%;background:var(--bg);border:1px solid var(--brd);color:var(--txt);padding:9px 11px;border-radius:8px;font-size:14px}
+  </style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="brand"><div class="logo">eLat HoF</div><div><h1>eLat GDPS — Топ Достижений</h1><small>Зал Славы сложнейших рекордов сервера</small></div></div>
+    <div class="acts">
+      <button class="btn active" data-v="top">Топ</button>
+      <button class="btn" data-v="lead">Игроки</button>
+      <button class="btn hidden" id="pTab" data-v="pend">Заявки (<span id="pCnt">0</span>)</button>
+      <button class="btn btn-p" id="addBtn">+ Подать заявку</button>
+      <button class="btn" id="authBtn">Войти / Регистрация</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="bar">
+    <span>База: <strong style="color:var(--grn)">Supabase подключена</strong></span>
+    <span id="uInfo">Гость • Войди, чтобы подавать заявки или править топ</span>
+  </div>
+  <section id="v-top">
+    <div class="tool">
+      <input type="text" id="qInp" class="inp" placeholder="Поиск по достижению или нику..." />
+      <select id="cSel" class="inp" style="max-width:210px">
+        <option value="all">Все категории</option>
+        <option value="Верификация">Верификация</option>
+        <option value="Экстрим-демон">Экстрим-демон</option>
+        <option value="Челлендж">Челлендж</option>
+        <option value="Рекорд сервера">Рекорд сервера</option>
+      </select>
+    </div>
+    <div id="aList" class="list"></div>
+  </section>
+  <section id="v-lead" class="hidden"><div class="panel"><h2 style="margin-bottom:12px">Рейтинг игроков</h2><div id="lList" class="list"></div></div></section>
+  <section id="v-pend" class="hidden"><div class="panel"><h2 style="margin-bottom:12px">Заявки на проверку</h2><div id="pList" class="list"></div></div></section>
+</main>
+<div class="mbg" id="authM">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px"><h2>Аккаунт eLat GDPS</h2><button class="btn" onclick="cls('authM')">✕</button></div>
+    <div id="outBox">
+      <div class="fld"><label>Ник на сервере</label><input id="aNick" placeholder="LimusineYT" /></div>
+      <div class="fld"><label>Email</label><input type="email" id="aMail" placeholder="puraevgleb06@gmail.com" /></div>
+      <div class="fld"><label>Пароль (от 6 символов)</label><input type="password" id="aPass" /></div>
+      <div style="display:flex;gap:8px"><button class="btn btn-p" onclick="auth('in')">Войти</button><button class="btn" onclick="auth('up')">Регистрация</button></div>
+    </div>
+    <div id="inBox" class="hidden"><p id="pSum" style="margin-bottom:12px"></p><button class="btn btn-d" onclick="out()">Выйти</button></div>
+  </div>
+</div>
+<div class="mbg" id="achM">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px"><h2 id="mTit">Достижение</h2><button class="btn" onclick="cls('achM')">✕</button></div>
+    <form id="aForm">
+      <input type="hidden" id="eId" />
+      <div class="fld"><label>Название достижения</label><input id="fTit" required placeholder="Первая верификация Transcolour" /></div>
+      <div class="fld"><label>Игрок</label><input id="fPlr" required /></div>
+      <div class="fld"><label>Категория</label><select id="fCat"><option>Верификация</option><option>Экстрим-демон</option><option>Челлендж</option><option>Рекорд сервера</option></select></div>
+      <div class="fld"><label>Место в топе</label><input type="number" id="fRnk" min="1" value="1" required /></div>
+      <div class="fld"><label>Детали (попытки, FPS)</label><input id="fDet" placeholder="14 000 попыток • 240 FPS" /></div>
+      <div class="fld"><label>Ссылка на пруф</label><input type="url" id="fPrf" placeholder="https://..." /></div>
+      <button type="submit" class="btn btn-p">Сохранить</button>
+    </form>
+  </div>
+</div>
+<script>
+  const SB_URL = "https://" + "bggkmknidmskgrfxfseh" + ".supabase.co";
+  const sb = window.supabase.createClient(SB_URL, "sb_publishable_AKzf7AWIXB1v44THiJyUoQ_j7trkuZa");
+  const ADMIN = "puraevgleb06@gmail.com";
+  let user = null, items = [];
+  const adm = () => user && user.email?.toLowerCase() === ADMIN;
+  const pts = r => Math.max(10, Math.round(500 * Math.pow(0.92, r - 1)));
+  const cls = id => document.getElementById(id).classList.remove("open");
+  const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt !== undefined) e.textContent = txt; return e; };
+  async function load() {
+    const { data } = await sb.from("achievements").select("*").order("rank", { ascending: true });
+    if (data) items = data;
+    render();
+  }
+  function ui() {
+    const u = document.getElementById("uInfo");
+    if (user) {
+      const n = user.user_metadata?.nick || user.email;
+      u.textContent = (adm() ? "[АДМИН] " : "[Игрок] ") + n;
+      u.style.color = adm() ? "var(--gold)" : "var(--cyan)";
+      document.getElementById("outBox").classList.add("hidden");
+      document.getElementById("inBox").classList.remove("hidden");
+      document.getElementById("pSum").textContent = "Аккаунт: " + n + " (" + user.email + ")";
+      document.getElementById("pTab").classList.toggle("hidden", !adm());
+      document.getElementById("addBtn").textContent = adm() ? "+ Добавить в топ" : "+ Подать заявку";
+    } else {
+      u.textContent = "Гость • Войди, чтобы подавать заявки или править топ";
+      u.style.color = "var(--txt)";
+      document.getElementById("outBox").classList.remove("hidden");
+      document.getElementById("inBox").classList.add("hidden");
+      document.getElementById("pTab").classList.add("hidden");
+      document.getElementById("addBtn").textContent = "+ Подать заявку";
+    }
+  }
+  async function auth(t) {
+    const nick = document.getElementById("aNick").value.trim() || "Player";
+    const email = document.getElementById("aMail").value.trim();
+    const password = document.getElementById("aPass").value.trim();
+    const res = t === "up"
+      ? await sb.auth.signUp({ email, password, options: { data: { nick } } }): await sb.auth.signInWithPassword({ email, password });
+if (res.error) return alert(res.error.message);
+user = res.data.user; ui(); render(); cls("authM");
+}
+async function out() { await sb.auth.signOut(); user = null; ui(); render(); cls("authM"); }
+function render() {
+const q = document.getElementById("qInp").value.toLowerCase();
+const c = document.getElementById("cSel").value;
+const ok = items.filter(i => i.approved).sort((a, b) => a.rank - b.rank);
+const pd = items.filter(i => !i.approved);
+document.getElementById("pCnt").textContent = pd.length;
+const aList = document.getElementById("aList");
+aList.innerHTML = "";
+const filtered = ok.filter(i => (i.title.toLowerCase().includes(q) || i.player.toLowerCase().includes(q)) && (c === "all" || i.category === c));
+if (!filtered.length) {
+aList.appendChild(el("div", "panel", "Пока пусто — войди как админ и добавь достижение!"));
+} else {
+filtered.forEach((i, idx) => {
+const r = idx + 1;
+const card = el("div", "item");
+const rk = el("div", "rank " + (r === 1 ? "r1" : r === 2 ? "r2" : r === 3 ? "r3" : ""), "#" + r);
+const mid = el("div");
+const h3 = el("h3", "", i.title);
+h3.appendChild(el("span", "badge", i.category));
+const meta = el("div", "meta", "Игрок: " + i.player + (i.details ? " • " + i.details : ""));
+if (i.proof) {
+const a = el("a", "", "Пруф ↗"); a.href = i.proof; a.target = "_blank"; meta.appendChild(a);
+}
+mid.append(h3, meta);
+const right = el("div", "right");
+right.appendChild(el("div", "pts", pts(r) + " pts"));
+if (adm()) {
+const ctrls = el("div", "ctrls");
+const bUp = el("button", "btn", "↑"); bUp.onclick = () => mv(i.id, -1);
+const bDn = el("button", "btn", "↓"); bDn.onclick = () => mv(i.id, 1);
+const bEd = el("button", "btn", "✎"); bEd.onclick = () => ed(i.id);
+const bDl = el("button", "btn btn-d", "✕"); bDl.onclick = () => dl(i.id);
+ctrls.append(bUp, bDn, bEd, bDl);
+right.appendChild(ctrls);
+}
+card.append(rk, mid, right);
+aList.appendChild(card);
+});
+}
+const sc = {};
+ok.forEach((i, idx) => { sc[i.player] = sc[i.player] || { p: i.player, pts: 0, cnt: 0 }; sc[i.player].pts += pts(idx + 1); sc[i.player].cnt++; });
+const lList = document.getElementById("lList");
+lList.innerHTML = "";
+Object.values(sc).sort((a, b) => b.pts - a.pts).forEach((p, idx) => {
+const card = el("div", "item");
+card.style.gridTemplateColumns = "56px 1fr auto";
+const mid = el("div");
+mid.append(el("h3", "", p.p), el("div", "meta", "Достижений: " + p.cnt));
+card.append(el("div", "rank", "#" + (idx + 1)), mid, el("div", "pts", p.pts + " pts"));
+lList.appendChild(card);
+});
+const pList = document.getElementById("pList");
+pList.innerHTML = "";
+if (!pd.length) {
+pList.appendChild(el("div", "meta", "Заявок нет"));
+} else {
+pd.forEach(i => {
+const card = el("div", "item");
+card.style.gridTemplateColumns = "1fr auto";
+const mid = el("div");
+const h3 = el("h3", "", i.title); h3.appendChild(el("span", "badge", i.category));
+mid.append(h3, el("div", "meta", i.player + " • Место #" + i.rank + (i.details ? " • " + i.details : "")));
+const ctrls = el("div", "ctrls");
+const bOk = el("button", "btn btn-p", "✓"); bOk.onclick = () => ap(i.id);
+const bNo = el("button", "btn btn-d", "✕"); bNo.onclick = () => dl(i.id);
+ctrls.append(bOk, bNo);
+card.append(mid, ctrls);
+pList.appendChild(card);
+});
+}
+}
+document.getElementById("aForm").onsubmit = async e => {
+e.preventDefault();
+const id = document.getElementById("eId").value;
+const p = { title: document.getElementById("fTit").value.trim(), player: document.getElementById("fPlr").value.trim(), category: document.getElementById("fCat").value, rank: +document.getElementById("fRnk").value || 1, details: document.getElementById("fDet").value.trim(), proof: document.getElementById("fPrf").value.trim(), approved: adm() };
+const { error } = id ? await sb.from("achievements").update(p).eq("id", id) : await sb.from("achievements").insert([p]);
+if (error) return alert(error.message);
+if (!id && !adm()) alert("Заявка отправлена на проверку!");
+cls("achM"); load();
+};
+function ed(id) {
+const i = items.find(x => x.id === id); if (!i) return;
+document.getElementById("eId").value = i.id; document.getElementById("fTit").value = i.title; document.getElementById("fPlr").value = i.player;
+document.getElementById("fCat").value = i.category; document.getElementById("fRnk").value = i.rank; document.getElementById("fDet").value = i.details || ""; document.getElementById("fPrf").value = i.proof || "";
+document.getElementById("achM").classList.add("open");
+}
+async function mv(id, d) {
+const ok = items.filter(i => i.approved).sort((a, b) => a.rank - b.rank);
+const i = ok.findIndex(x => x.id === id), s = i + d;
+if (s < 0 || s >= ok.length) return;
+await sb.from("achievements").update({ rank: ok[s].rank === ok[i].rank ? ok[i].rank + d : ok[s].rank }).eq("id", ok[i].id);
+await sb.from("achievements").update({ rank: ok[i].rank }).eq("id", ok[s].id);
+load();
+}
+const ap = async id => { await sb.from("achievements").update({ approved: true }).eq("id", id); load(); };
+const dl = async id => { if (confirm("Удалить?")) { await sb.from("achievements").delete().eq("id", id); load(); } };
+document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+document.querySelectorAll("[data-v]").forEach(x => x.classList.remove("active")); b.classList.add("active");
+["top", "lead", "pend"].forEach(v => document.getElementById("v-" + v).classList.toggle("hidden", v !== b.dataset.v));
+});
+document.getElementById("authBtn").onclick = () => document.getElementById("authM").classList.add("open");
+document.getElementById("addBtn").onclick = () => {
+if (!user) return alert("Сначала войди в аккаунт!");
+document.getElementById("aForm").reset(); document.getElementById("eId").value = "";
+document.getElementById("fPlr").value = user.user_metadata?.nick || "";
+document.getElementById("achM").classList.add("open");
+};
+document.getElementById("qInp").oninput = render;
+document.getElementById("cSel").onchange = render;
+(async () => { const { data } = await sb.auth.getUser(); user = data?.user || null; ui(); load(); })();
+
+</script>
+</body>
+</html>
+
+
